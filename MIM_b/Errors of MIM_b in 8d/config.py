@@ -1,9 +1,4 @@
-"""Central configuration for the full-batch MIMb biharmonic solver.
 
-Edit the hyperparameter block below before launching an experiment.  In
-particular, all sample counts are the total counts used in every optimizer
-step; the training code does not create mini-batches.
-"""
 
 from __future__ import annotations
 
@@ -13,9 +8,7 @@ from typing import Dict, List
 import torch
 
 
-# =============================================================================
-# PRIMARY HYPERPARAMETERS (keep these at the beginning of this file)
-# =============================================================================
+
 DIM = 8
 N_INTERIOR = 8_000
 N_BOUNDARY = 6_000
@@ -26,7 +19,7 @@ DOMAIN_HIGH = 1.0
 BOUNDARY_TYPE = "clamped"
 ACTIVATION_POWER = 5
 
-# Every Adam/L-BFGS step uses all 8,000 interior and 6,000 boundary points.
+
 FULL_BATCH_TRAINING = True
 N_INTERIOR_FIXED = 6_000
 N_INTERIOR_NEAR_BOUNDARY = 500
@@ -82,7 +75,7 @@ class StageConfig:
 
 
 def default_adam_stages() -> List[StageConfig]:
-    """Wall-clock staged training schedule from the project specification."""
+  
 
     return [
         StageConfig(

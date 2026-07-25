@@ -11,7 +11,6 @@ import torch.nn.functional as F
 import time
 import csv
 
-# 设置全局双精度
 torch.set_default_dtype(torch.float64)
 torch.manual_seed(42)
 
@@ -27,22 +26,22 @@ from utility import *
 if __name__ == "__main__":
 
     DIM = 10
-    # 离散化方式修改
-    N_COLLOCATION = 8000  # 内部点
-    N_BOUNDARY = 6000     # 边界点
+    
+    N_COLLOCATION = 8000  
+    N_BOUNDARY = 6000     
 
-    # 网络结构修改：单隐藏层，宽度 200
+    
     HIDDEN_LAYERS = 0
     HIDDEN_FEATURES = 200
 
     LEARNING_RATE = 1e-3
-    # 两阶段优化迭代次数
+    
     EPOCHS_ADAM = 40000
     EPOCHS_LBFGS = 10000
     LOG_INTERVAL = 500
     activ = 'relu2'
 
-    # 选择第二块GPU (因为已经通过CUDA_VISIBLE_DEVICES限制，这里直接选cuda:0即可映射到物理显卡1。如果不设置环境变量，则是cuda:1)
+   
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     print(f"训练使用设备: {device} (Physical GPU 1)")
 
@@ -54,7 +53,7 @@ if __name__ == "__main__":
         device=device
     )
 
-    # 初始化模型
+    
     model_u = FFN(
         input_dim=DIM,
         output_dim=1,
@@ -73,7 +72,7 @@ if __name__ == "__main__":
 
     params = list(model_u.parameters()) + list(model_p.parameters())
     
-    # === 阶段 1: Adam 优化器 ===
+    
     optimizer_adam = torch.optim.Adam(params, lr=LEARNING_RATE)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer_adam, 'min', factor=0.5, patience=1000
@@ -118,15 +117,15 @@ if __name__ == "__main__":
             error_grad_lap_u.append(grad_lap_u_rel_err)
             error_biharmonic.append(bihar_u_rel_err)
 
-    # === 阶段 2: L-BFGS 优化器 ===
+    
     print(f"\n--- 开始 L-BFGS 训练 ({EPOCHS_LBFGS} Epochs) ---")
     optimizer_lbfgs = torch.optim.LBFGS(
     params,
     lr=1.0,
-    max_iter=10,              # 【关键修改】从 20 降到 10
-    tolerance_grad=1e-8,      # 【关键修改】从 1e-11 放宽到 1e-8
-    tolerance_change=1e-9,    # 【关键修改】从 1e-11 放宽到 1e-9
-    history_size=50,          # 【关键修改】从 100 降到 50
+    max_iter=10,              
+    tolerance_grad=1e-8,     
+    tolerance_change=1e-9,    
+    history_size=50,          
     line_search_fn="strong_wolfe")
 
     def closure():
@@ -143,7 +142,7 @@ if __name__ == "__main__":
         optimizer_lbfgs.step(closure)
         
         if epoch % LOG_INTERVAL == 0:
-            # 单独计算一次以获得最新的 loss 日志
+            
             losses = calculate_loss(model_u, model_p, data_generator)
             total_loss = losses["total_loss"]
             
@@ -177,7 +176,7 @@ if __name__ == "__main__":
     print(f"Relative L2 Error for ∇(Δu): {calculate_grad_lap_u_relative_l2_error(model_p, DIM, device):.2e}")
     print(f"Relative L2 Error for Δ^2u: {calculate_biharmonic_u_relative_l2_error(model_p, DIM, device):.2e}")
 
-    # 导出误差随 epoch 变化数据
+    
     csv_path = os.path.join(os.path.dirname(__file__), f"error_history_{DIM}D_{activ}_mim_a.csv")
     with open(csv_path, "w", newline="") as f:
         writer = csv.writer(f)

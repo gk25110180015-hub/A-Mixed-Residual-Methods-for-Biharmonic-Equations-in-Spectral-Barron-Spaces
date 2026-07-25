@@ -1,4 +1,3 @@
-"""Residual-adaptive replacement of the 1,500 adaptive interior points."""
 
 from __future__ import annotations
 

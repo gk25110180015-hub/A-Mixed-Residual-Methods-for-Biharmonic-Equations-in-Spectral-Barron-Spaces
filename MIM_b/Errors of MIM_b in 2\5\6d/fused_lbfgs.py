@@ -1,10 +1,4 @@
-"""Manual loss/parameter gradients for the one-hidden-layer ReLU5/5! MIM model.
 
-The L-BFGS closure uses this module without autograd or ``Tensor.backward``.
-On a CUDA installation with a working Triton/Inductor backend, ``torch.compile``
-can fuse the ReLU polynomial, its derivatives, residuals, and elementwise VJP
-operations around the GEMMs.  The same formulas have an eager fallback.
-"""
 
 import importlib.util
 import warnings
@@ -14,7 +8,7 @@ import torch.nn.functional as F
 
 
 def _activation_terms(x, weight, bias):
-    """Compute sigma, sigma', sigma'' for sigma(z)=ReLU(z)^5/5!."""
+    
     z = F.linear(x, weight, bias)
     relu_z = torch.clamp_min(z, 0.0)
     relu_z2 = relu_z * relu_z
@@ -27,7 +21,7 @@ def _activation_terms(x, weight, bias):
 
 
 def _output_activation_terms(x, weight, bias):
-    """Compute only sigma and sigma' for an output-only network evaluation."""
+    
     z = F.linear(x, weight, bias)
     relu_z = torch.clamp_min(z, 0.0)
     relu_z2 = relu_z * relu_z
@@ -37,7 +31,7 @@ def _output_activation_terms(x, weight, bias):
 
 
 def _activation_derivative_terms(x, weight, bias):
-    """Compute sigma' and sigma'' without materializing the unused sigma."""
+    
     z = F.linear(x, weight, bias)
     relu_z = torch.clamp_min(z, 0.0)
     relu_z2 = relu_z * relu_z
@@ -54,7 +48,7 @@ def _scalar_forward(x, weight_1, bias_1, weight_2, bias_2):
 
 
 def _scalar_gradient_forward(x, weight_1, bias_1, weight_2):
-    """Evaluate only grad_x(phi); phi itself is unused at collocation points."""
+    
     sigma_prime, sigma_second = _activation_derivative_terms(x, weight_1, bias_1)
     gradient = (sigma_prime * weight_2[0]) @ weight_1
     return gradient, sigma_prime, sigma_second
@@ -91,7 +85,7 @@ def _scalar_output_gradient_vjp(
     grad_output,
     grad_gradient,
 ):
-    """VJP for a scalar network output and its explicit input gradient."""
+    
     grad_gradient_dot_w1 = grad_gradient @ weight_1.transpose(0, 1)
 
     grad_weight_2 = grad_output.transpose(0, 1) @ sigma
@@ -121,7 +115,7 @@ def _scalar_gradient_vjp(
     weight_2,
     grad_gradient,
 ):
-    """VJP optimized for grad_x(phi) when the collocation output is unused."""
+    
     grad_gradient_dot_w1 = grad_gradient @ weight_1.transpose(0, 1)
     grad_weight_2 = (
         sigma_prime * grad_gradient_dot_w1
@@ -148,7 +142,7 @@ def _vector_output_divergence_vjp(
     grad_output,
     grad_divergence,
 ):
-    """VJP for a vector network output and its explicit divergence."""
+    
     grad_trace = (grad_divergence * sigma_prime).sum(dim=0)
 
     grad_weight_2 = grad_output.transpose(0, 1) @ sigma
@@ -177,7 +171,7 @@ def _output_vjp(
     weight_2,
     grad_output,
 ):
-    """VJP for a network output when no spatial derivative is requested."""
+    
     grad_weight_2 = grad_output.transpose(0, 1) @ sigma
     grad_bias_2 = grad_output.sum(dim=0)
     grad_z = (grad_output @ weight_2) * sigma_prime
@@ -200,7 +194,7 @@ def _manual_mim_loss_and_grads(
     h_true,
     loss_weights,
 ):
-    """Return total MIM loss and all 16 parameter gradients explicitly."""
+    
     (
         phi0_w1, phi0_b1, phi0_w2, phi0_b2,
         psi0_w1, psi0_b1, psi0_w2, psi0_b2,
@@ -343,8 +337,7 @@ def _manual_mim_loss_and_grads(
 
 
 class FusedMIMLBFGSEvaluator:
-    """Compute and install L-BFGS gradients without autograd/backward."""
-
+    
     def __init__(
         self,
         data,

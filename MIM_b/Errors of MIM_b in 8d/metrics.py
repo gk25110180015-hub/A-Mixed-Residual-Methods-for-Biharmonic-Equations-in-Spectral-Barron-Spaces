@@ -1,4 +1,4 @@
-"""Full-tensor and contracted-operator relative L2 errors."""
+
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def evaluate_metrics(
     indices: SymmetricIndices,
     points: torch.Tensor,
 ) -> dict[str, float]:
-    """Evaluate all samples at once in float64, as required by the project."""
+    
 
     if points.dtype != torch.float64:
         raise ValueError("Final derivative metrics must be evaluated in float64")
@@ -90,9 +90,7 @@ def evaluate_metrics(
     )
     result.update(
         {
-            # These first two intentionally duplicate e0 and e1 numerically.  They
-            # are named explicitly so the five requested physical quantities can
-            # be consumed as one stable result group.
+            
             "u_relative_l2": result["e0"],
             "nabla_u_relative_l2": result["e1"],
             "laplace_u_relative_l2": _relative_from_sums(
@@ -106,7 +104,7 @@ def evaluate_metrics(
                 exact_gradient_laplacian.square().sum(),
             ),
             "laplace2_u_relative_l2": biharmonic_relative_l2,
-            # Preserve the original public name for existing reports/readers.
+            
             "e_biharmonic": biharmonic_relative_l2,
         }
     )

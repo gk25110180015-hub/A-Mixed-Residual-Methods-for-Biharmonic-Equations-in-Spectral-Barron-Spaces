@@ -1,4 +1,4 @@
-"""Full-data L-BFGS refinement (no mini-batches or closure chunks)."""
+
 
 from __future__ import annotations
 

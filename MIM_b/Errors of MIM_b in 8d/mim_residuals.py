@@ -1,4 +1,4 @@
-"""First-order MIMb residuals and derivative-tensor contractions."""
+
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def compute_mixed_residuals(
 def fourth_symmetry_terms(
     dt: torch.Tensor, indices: SymmetricIndices
 ) -> torch.Tensor:
-    """Return the four candidates [N,4,n_quads] for each symmetric D4 entry."""
+    
 
     triple_rows, derivative_cols = indices.fourth_symmetry_gather(dt.device)
     return dt[:, triple_rows, derivative_cols]
@@ -67,8 +67,7 @@ def symmetric_fourth_compressed(
 
 
 def laplacian_from_h(h: torch.Tensor, indices: SymmetricIndices) -> torch.Tensor:
-    """Compute Delta u from a compressed symmetric Hessian."""
-
+    
     diagonal = torch.tensor(
         [indices.pair_to_index[(i, i)] for i in range(indices.dim)],
         dtype=torch.long,
@@ -80,7 +79,7 @@ def laplacian_from_h(h: torch.Tensor, indices: SymmetricIndices) -> torch.Tensor
 def gradient_laplacian_from_t(
     t: torch.Tensor, indices: SymmetricIndices
 ) -> torch.Tensor:
-    """Compute grad(Delta u)_j = sum_i D^3u_iij from compressed D3u."""
+    
 
     contraction = torch.tensor(
         [
@@ -94,7 +93,7 @@ def gradient_laplacian_from_t(
 
 
 def biharmonic_from_dt(dt: torch.Tensor, indices: SymmetricIndices) -> torch.Tensor:
-    """Compute sum_ij Qhat_iijj using the symmetrized fourth derivative."""
+   
 
     r1, c1, r2, c2 = indices.biharmonic_gather(dt.device)
     contracted = 0.5 * (dt[:, r1, c1] + dt[:, r2, c2])

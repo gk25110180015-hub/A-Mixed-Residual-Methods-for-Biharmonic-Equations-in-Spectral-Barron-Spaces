@@ -1,4 +1,4 @@
-"""Balanced Sobol sampling for the hypercube and all of its faces."""
+
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def sample_balanced_boundary(
     device: torch.device | str,
     dtype: torch.dtype,
 ) -> BoundarySamples:
-    """Allocate counts as evenly as possible over all 2*d hypercube faces."""
+    
 
     face_count = 2 * dim
     counts = [n // face_count + int(face < n % face_count) for face in range(face_count)]

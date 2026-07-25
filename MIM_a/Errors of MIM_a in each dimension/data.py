@@ -34,7 +34,7 @@ class BiharmonicPINNDataGenerator:
         self.N_boundary = None
         self.g_u_values = None
         self.g_dn_values = None
-        self.n_boundary_actual = 0  # 实际生成的边界点数
+        self.n_boundary_actual = 0  
 
         self.generate_data()
 

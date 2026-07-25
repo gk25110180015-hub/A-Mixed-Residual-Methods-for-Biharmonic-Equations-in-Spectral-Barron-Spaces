@@ -1,4 +1,4 @@
-"""Manufactured biharmonic problem on the hypercube [-1,1]^d."""
+
 
 from __future__ import annotations
 
@@ -10,12 +10,7 @@ from symmetric_indices import SymmetricIndices
 
 
 class ManufacturedBiharmonicProblem:
-    r"""Problem shown in the supplied figure.
-
-    u(x) = sum_k sin(pi*x_k/2),
-    Delta^2 u = (pi^4/16) sum_k sin(pi*x_k/2),
-    u = u_exact and d_n u = 0 on the boundary of [-1,1]^d.
-    """
+    
 
     def __init__(self, dim: int, indices: SymmetricIndices | None = None) -> None:
         self.dim = dim
@@ -62,8 +57,7 @@ class ManufacturedBiharmonicProblem:
     def boundary_normal_derivative(
         self, x: torch.Tensor, outward_normal: torch.Tensor
     ) -> torch.Tensor:
-        # cos(pi*x_i/2) vanishes on the active face. Returning an exact zero
-        # avoids injecting round-off-sized boundary data into the loss.
+        
         del outward_normal
         return x.new_zeros((x.shape[0], 1))
 

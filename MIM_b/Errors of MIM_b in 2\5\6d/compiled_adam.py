@@ -1,4 +1,4 @@
-"""A100-oriented compiled loss graph for the FP32 Adam phase."""
+
 
 import importlib.util
 import warnings
@@ -9,7 +9,7 @@ from loss import calculate_loss_components
 
 
 class CompiledMIMAdamLoss:
-    """Compile the pure loss graph; AOTAutograd compiles its backward graph too."""
+    
 
     def __init__(self, data, use_compile=True):
         self.data_tensors = (
@@ -33,9 +33,7 @@ class CompiledMIMAdamLoss:
         )
         if can_compile:
             try:
-                # Compiling the tensor-only forward is more robust than passing an
-                # optimizer into torch.compile. AOTAutograd builds a compiled VJP
-                # when total_loss.backward() is invoked by the training loop.
+                
                 self._evaluator = torch.compile(
                     calculate_loss_components,
                     fullgraph=True,

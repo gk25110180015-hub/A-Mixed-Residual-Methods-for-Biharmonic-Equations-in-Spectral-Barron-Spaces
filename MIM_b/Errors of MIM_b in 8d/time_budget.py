@@ -1,4 +1,4 @@
-"""Wall-clock hard-stop support shared by all optimizers."""
+
 
 from __future__ import annotations
 

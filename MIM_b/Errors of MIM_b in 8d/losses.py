@@ -1,4 +1,4 @@
-"""Scale-normalized MIMb objective for clamped or Navier boundaries."""
+
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def exact_loss_scales(
     interior: torch.Tensor,
     boundary: torch.Tensor,
 ) -> LossScales:
-    """Use known exact derivatives to fix all normalizers before training."""
+    
 
     gradient = problem.exact_gradient(interior)
     hessian = problem.exact_hessian_compressed(interior)

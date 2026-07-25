@@ -1,4 +1,4 @@
-"""Full-batch staged AdamW training."""
+
 
 from __future__ import annotations
 

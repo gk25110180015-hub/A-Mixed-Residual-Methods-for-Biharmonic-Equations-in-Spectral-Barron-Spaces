@@ -106,7 +106,7 @@ def run_one(dim, lambda_bc_u, lambda_bc_dn, lambda_pde1, activ, device, result_d
     )
     print(f"{'='*72}")
 
-    # ── 数据 ──────────────────────────────────────────────────────────────────
+    
     data_generator = BiharmonicPINNDataGenerator(
         n_collocation=N_COLLOCATION,
         n_boundary=N_BOUNDARY,

@@ -1,4 +1,4 @@
-"""Stable compressed index maps for symmetric derivative tensors."""
+
 
 from __future__ import annotations
 
@@ -79,8 +79,7 @@ class SymmetricIndices:
     def fourth_symmetry_gather(
         self, device: torch.device | str
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        """Return [4,n_quads] indices selecting the four symmetry terms."""
-
+        
         triple_rows = []
         derivative_cols = []
         for i, j, k, ell in self.quads:
@@ -102,8 +101,7 @@ class SymmetricIndices:
     def biharmonic_gather(
         self, device: torch.device | str
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Indices for 0.5*(d_j T_iij + d_i T_ijj), for all ordered i,j."""
-
+        
         first_rows, first_cols, second_rows, second_cols = [], [], [], []
         for i in range(self.dim):
             for j in range(self.dim):
@@ -138,7 +136,6 @@ class SymmetricIndices:
 def compressed_weighted_squared_norm(
     values: torch.Tensor, multiplicities: torch.Tensor
 ) -> torch.Tensor:
-    """Per-point squared Frobenius norm of a compressed symmetric tensor."""
-
+    
     return (values.square() * multiplicities).sum(dim=-1)
 

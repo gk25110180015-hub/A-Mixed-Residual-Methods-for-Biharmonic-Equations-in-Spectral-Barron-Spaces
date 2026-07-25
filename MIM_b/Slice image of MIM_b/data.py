@@ -45,22 +45,22 @@ class BiharmonicPINNDataGenerator:
 
     @staticmethod
     def u_analytic(x):
-        """解析解 u(x) = sum(sin(pi/2 * x_k))"""
+        
         return torch.sum(torch.sin(torch.pi / 2 * x), dim=1, keepdim=True)
 
     @staticmethod
     def f_source(x):
-        """f = (pi^4 / 16) * sum(sin(pi/2 * x_k))"""
+        
         return (torch.pi ** 4 / 16) * torch.sum(torch.sin(torch.pi / 2 * x), dim=1, keepdim=True)
 
     @staticmethod
     def g1_boundary_u(x):
-        """g = sum(sin(pi/2 * x_k))"""
+        
         return torch.sum(torch.sin(torch.pi / 2 * x), dim=1, keepdim=True)
 
     @staticmethod
     def g2_boundary_dn(x, n):
-        """h = 0"""
+        
   
         return torch.zeros_like(x[:, :1])
 

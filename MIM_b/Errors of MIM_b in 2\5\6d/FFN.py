@@ -19,7 +19,7 @@ class ReLU3(nn.Module):
 
 class ReLU5(nn.Module):
     def forward(self, x):
-        # Normalized ReLU^5: sigma(x) = ReLU(x)^5 / 5!
+        
         return F.relu(x) ** 5 / 120.0
 
 class FFN(nn.Module):
@@ -64,7 +64,7 @@ class FFN(nn.Module):
         return self.network(x)
 
     def _single_hidden_relu5_terms(self, x):
-        """Return the output and sigma'(W1 x + b1) for a one-hidden-layer ReLU5/5! net."""
+        
         if self.hidden_layers != 0 or self.activation_name != 'relu5':
             raise ValueError(
                 "Explicit spatial derivatives require hidden_layers=0 and "
@@ -76,14 +76,14 @@ class FFN(nn.Module):
         pre_activation = input_layer(x)
         relu_z = F.relu(pre_activation)
 
-        # sigma(z) = ReLU(z)^5 / 5!, sigma'(z) = ReLU(z)^4 / 4!.
+        
         sigma_prime = relu_z.pow(4) / 24.0
         hidden = sigma_prime * relu_z / 5.0
         output = output_layer(hidden)
         return output, sigma_prime, input_layer, output_layer
 
     def forward_with_explicit_gradient(self, x):
-        """Evaluate a scalar network and its explicit gradient with respect to x."""
+        
         if self.output_dim != 1:
             raise ValueError(
                 "Explicit gradient requires a scalar-output network (output_dim=1)."
@@ -96,7 +96,7 @@ class FFN(nn.Module):
         return output, gradient
 
     def forward_with_explicit_divergence(self, x):
-        """Evaluate a vector network and its explicit divergence with respect to x."""
+        
         if self.output_dim != self.input_dim:
             raise ValueError(
                 "Explicit divergence requires output_dim == input_dim."

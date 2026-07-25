@@ -345,11 +345,10 @@ def main() -> None:
             result_lbfgs.optimizer,
         )
 
-    # Freeze the training duration before final checkpoint selection and test-set
-    # evaluation so metric/reporting overhead is not counted as training time.
+   
     total_training_time_seconds = budget.elapsed
 
-    # The best validation model, rather than the last optimizer iterate, is tested.
+   
     if best_path.exists():
         best_payload = load_model_checkpoint(best_path, model, device)
         last_metrics = best_payload.get("metrics", last_metrics)

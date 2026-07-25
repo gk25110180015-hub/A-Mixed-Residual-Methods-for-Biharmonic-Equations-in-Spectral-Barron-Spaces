@@ -1,4 +1,4 @@
-"""Single-hidden-layer ReLU^5 networks with closed-form input Jacobians."""
+
 
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ class Relu5Network(nn.Module):
         )
 
     def forward_with_jacobian(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        """Return values [N,out] and explicit physical Jacobian [N,out,in]."""
+        
 
         hidden_weight = self.hidden.weight.to(dtype=x.dtype)
         output_weight = self.output.weight.to(dtype=x.dtype)

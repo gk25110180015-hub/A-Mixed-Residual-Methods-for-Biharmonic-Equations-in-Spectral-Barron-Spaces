@@ -1,7 +1,7 @@
 
 import os
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
-os.environ["CUDA_VISIBLE_DEVICES"] = "1"  # 固定使用第二块物理 A100；进程内映射为 cuda:0
+os.environ["CUDA_VISIBLE_DEVICES"] = "1"  
 
 import torch
 import numpy as np
@@ -26,15 +26,15 @@ from utility import *
 if __name__ == "__main__":
 
     DIM = 8
-    N_COLLOCATION = 8000   # 内部点
-    N_BOUNDARY = 6000      # 边界点
+    N_COLLOCATION = 8000   
+    N_BOUNDARY = 6000      
 
-    HIDDEN_LAYERS = 0      # 单隐藏层 (input->200->output)
+    HIDDEN_LAYERS = 0      
     HIDDEN_FEATURES = 200
 
     LEARNING_RATE = 1e-3
-    EPOCHS_ADAM = 40000    # Adam 阶段
-    EPOCHS_LBFGS = 10000   # L-BFGS 阶段
+    EPOCHS_ADAM = 40000    
+    EPOCHS_LBFGS = 10000  
     LOG_INTERVAL = 500
     activ = 'relu5'
 
@@ -50,9 +50,7 @@ if __name__ == "__main__":
         dtype=torch.float32,
     )
 
-    # Adam 阶段使用 FP32/TF32，L-BFGS 前再切换到 FP64。
-
-    # phi_0 ~ u (标量场, output_dim=1)
+    
     model_phi_0 = FFN(
         input_dim=DIM,
         output_dim=1,
@@ -60,7 +58,7 @@ if __name__ == "__main__":
         hidden_features=HIDDEN_FEATURES, activation=activ
     ).to(device)
 
-    # psi_0 ~ grad(u) (矢量场, output_dim=DIM)
+    
     model_psi_0 = FFN(
         input_dim=DIM,
         output_dim=DIM,
@@ -68,7 +66,7 @@ if __name__ == "__main__":
         hidden_features=HIDDEN_FEATURES, activation=activ
     ).to(device)
 
-    # phi_1 ~ Delta(u) (标量场, output_dim=1)
+    
     model_phi_1 = FFN(
         input_dim=DIM,
         output_dim=1,
@@ -76,7 +74,7 @@ if __name__ == "__main__":
         hidden_features=HIDDEN_FEATURES, activation=activ
     ).to(device)
 
-    # psi_1 ~ grad(Delta(u)) (矢量场, output_dim=DIM)
+    
     model_psi_1 = FFN(
         input_dim=DIM,
         output_dim=DIM,
@@ -87,7 +85,7 @@ if __name__ == "__main__":
     params = list(model_phi_0.parameters()) + list(model_psi_0.parameters()) + \
              list(model_phi_1.parameters()) + list(model_psi_1.parameters())
 
-    # 误差记录列表
+    
     epoch_records = []
     error_u = []
     error_grad_u = []
@@ -97,7 +95,7 @@ if __name__ == "__main__":
 
     start_time = time.time()
 
-    # ===== 阶段一: Adam 优化器 (前 15000 epochs) =====
+    
     optimizer_adam = torch.optim.Adam(
         params, lr=LEARNING_RATE, fused=(device.type == "cuda")
     )
@@ -146,7 +144,7 @@ if __name__ == "__main__":
             error_grad_lap_u.append(grad_lap_u_rel_err)
             error_biharmonic.append(bihar_u_rel_err)
 
-    # ===== 精度切换: 释放 Adam 状态并以 FP64 运行 L-BFGS =====
+    
     del optimizer_adam, scheduler, adam_loss_evaluator
     clear_test_data_cache()
     model_phi_0.double(); model_psi_0.double()
@@ -155,14 +153,14 @@ if __name__ == "__main__":
     params = list(model_phi_0.parameters()) + list(model_psi_0.parameters()) + \
              list(model_phi_1.parameters()) + list(model_psi_1.parameters())
 
-    # ===== 阶段二: L-BFGS 优化器 (后 10000 epochs) =====
+    
     optimizer_lbfgs = torch.optim.LBFGS(
     params,
     lr=1.0,
-    max_iter=10,              # 【关键修改】从 20 降到 10
-    tolerance_grad=1e-8,      # 【关键修改】从 1e-11 放宽到 1e-8
-    tolerance_change=1e-9,    # 【关键修改】从 1e-11 放宽到 1e-9
-    history_size=50,          # 【关键修改】从 100 降到 50
+    max_iter=10,              
+    tolerance_grad=1e-8,      
+    tolerance_change=1e-9,    
+    history_size=50,          
     line_search_fn="strong_wolfe"
 )
     lbfgs_evaluator = FusedMIMLBFGSEvaluator(data_generator)
@@ -208,7 +206,7 @@ if __name__ == "__main__":
     end_time = time.time()
     total_time = end_time - start_time
 
-    # --- 最终误差 ---
+    
     print("\n--- Final Relative L2 Errors ---")
     final_u_err, final_grad_u_err, final_lap_u_err, final_grad_lap_u_err, final_bihar_u_err = (
         calculate_all_relative_l2_errors(
@@ -223,7 +221,7 @@ if __name__ == "__main__":
     print(f"Δ^2u:    {final_bihar_u_err:.6e}")
     print(f"\n总训练时间: {total_time:.2f} 秒 ({total_time / 60:.2f} 分钟)")
 
-    # --- 导出误差数据到 CSV ---
+    
     result_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "result")
     os.makedirs(result_dir, exist_ok=True)
 

@@ -17,29 +17,29 @@ def u_analytic_true(x):
     return torch.sum(torch.sin(torch.pi / 2 * x), dim=1, keepdim=True)
 
 def grad_u_analytic_true(x):
-    """真解 ∇u"""
+    """ ∇u"""
     return (torch.pi / 2) * torch.cos(torch.pi / 2 * x)
 
 def lap_u_analytic_true(x):
-    """真解 Δu = - (pi/2)^2 * u"""
+    """Δu = - (pi/2)^2 * u"""
     return -(torch.pi**2 / 4) * u_analytic_true(x)
 
 def grad_lap_u_analytic_true(x):
-    """真解 ∇(Δu) = - (pi/2)^3 * cos(pi/2 * x)"""
+    """∇(Δu) = - (pi/2)^3 * cos(pi/2 * x)"""
     return -(torch.pi**3 / 8) * torch.cos(torch.pi / 2 * x)
 
 def biharmonic_u_analytic_true(x):
-    """真解 Δ^2 u = (pi/2)^4 * u"""
+    """Δ^2 u = (pi/2)^4 * u"""
     return (torch.pi**4 / 16) * u_analytic_true(x)
 
 
 def explicit_gradient(model, x):
-    """显式计算单隐藏层 ReLU5/5! 标量网络的输出及其空间梯度。"""
+    
     return model.forward_with_explicit_gradient(x)
 
 
 def explicit_divergence(model, x):
-    """显式计算单隐藏层 ReLU5/5! 向量网络的输出及其散度。"""
+   
     return model.forward_with_explicit_divergence(x)
 
 
@@ -48,7 +48,7 @@ def calculate_loss_components(
     model_phi_0, model_psi_0, model_phi_1, model_psi_1,
     X_colloc, f_true, X_boundary, N_boundary, g_true, h_true,
 ):
-    """Pure tensor loss graph used by eager mode and torch.compile/AOTAutograd."""
+    
     phi_0_pred, grad_phi_0 = explicit_gradient(model_phi_0, X_colloc)
     psi_0_pred, div_psi_0 = explicit_divergence(model_psi_0, X_colloc)
     phi_1_pred, grad_phi_1 = explicit_gradient(model_phi_1, X_colloc)
@@ -73,7 +73,7 @@ def calculate_loss(model_phi_0, model_psi_0, model_phi_1, model_psi_1, data,
                    lambda_bc1=1000.0, lambda_bc2=1000.0,
                    lambda_1=200, lambda_2=100, lambda_3=100, lambda_4=1,
                    lambda_bc=None):
-    """Calculate the six-term MIM objective."""
+    
     if lambda_bc is not None:
         lambda_bc1 = lambda_bc2 = lambda_bc
 
@@ -136,12 +136,12 @@ def _get_cached_test_data_and_true_solutions(
 
 
 def clear_test_data_cache():
-    """Release cached evaluation tensors, e.g. at the FP32-to-FP64 transition."""
+    
     _TEST_DATA_CACHE.clear()
 
 
 def calculate_relative_l2_error(model_phi_0, dim, device, min_bound=-1, max_bound=1, n_test_points=2500):
-    """u 的相对误差 (使用 phi_0)"""
+    
     dtype = next(model_phi_0.parameters()).dtype
     X_test = _get_test_data(dim, device, dtype, min_bound, max_bound, n_test_points)
     model_phi_0.eval()
@@ -156,12 +156,12 @@ def calculate_relative_l2_error(model_phi_0, dim, device, min_bound=-1, max_boun
 
 
 def calculate_grad_u_relative_l2_error(model_psi_0, dim, device, min_bound=-1, max_bound=1, n_test_points=2500):
-    """∇u 的相对误差 (使用 psi_0)"""
+    
     dtype = next(model_psi_0.parameters()).dtype
     X_test = _get_test_data(dim, device, dtype, min_bound, max_bound, n_test_points)
     model_psi_0.eval()
     with torch.no_grad():
-        grad_u_pred = model_psi_0(X_test)  # MIM 直接输出梯度
+        grad_u_pred = model_psi_0(X_test)  
         grad_u_true = grad_u_analytic_true(X_test)
         diff_norm = torch.norm(grad_u_pred - grad_u_true)
         true_norm = torch.norm(grad_u_true)
@@ -170,18 +170,15 @@ def calculate_grad_u_relative_l2_error(model_psi_0, dim, device, min_bound=-1, m
     return relative_error.item()
 
 
-# --- 新增的三个误差函数 ---
+
 
 def calculate_lap_u_relative_l2_error(model_phi_1, dim, device, min_bound=-1, max_bound=1, n_test_points=2500):
-    """
-    Δu 的相对误差
-    在 MIM 中，phi_1 直接近似 Δu
-    """
+    
     dtype = next(model_phi_1.parameters()).dtype
     X_test = _get_test_data(dim, device, dtype, min_bound, max_bound, n_test_points)
     model_phi_1.eval()
     with torch.no_grad():
-        lap_u_pred = model_phi_1(X_test)  # 直接预测
+        lap_u_pred = model_phi_1(X_test)  
         lap_u_true = lap_u_analytic_true(X_test)
 
         diff_norm = torch.norm(lap_u_pred - lap_u_true)
@@ -192,15 +189,12 @@ def calculate_lap_u_relative_l2_error(model_phi_1, dim, device, min_bound=-1, ma
 
 
 def calculate_grad_lap_u_relative_l2_error(model_psi_1, dim, device, min_bound=-1, max_bound=1, n_test_points=2500):
-    """
-    ∇(Δu) 的相对误差
-    在 MIM 中，psi_1 直接近似 ∇(Δu)
-    """
+    
     dtype = next(model_psi_1.parameters()).dtype
     X_test = _get_test_data(dim, device, dtype, min_bound, max_bound, n_test_points)
     model_psi_1.eval()
     with torch.no_grad():
-        grad_lap_u_pred = model_psi_1(X_test)  # 直接预测
+        grad_lap_u_pred = model_psi_1(X_test)  
         grad_lap_u_true = grad_lap_u_analytic_true(X_test)
 
         diff_norm = torch.norm(grad_lap_u_pred - grad_lap_u_true)
@@ -211,17 +205,14 @@ def calculate_grad_lap_u_relative_l2_error(model_psi_1, dim, device, min_bound=-
 
 
 def calculate_biharmonic_u_relative_l2_error(model_psi_1, dim, device, min_bound=-1, max_bound=1, n_test_points=2500):
-    """
-    Δ^2 u 的相对误差
-    在 MIM 中，Δ^2 u = div(psi_1)
-    """
+    
     dtype = next(model_psi_1.parameters()).dtype
     X_test = _get_test_data(dim, device, dtype, min_bound, max_bound, n_test_points)
 
     model_psi_1.eval()
 
     with torch.no_grad():
-        # 直接从单隐藏层权重显式计算 div(psi_1)。
+        
         _, biharmonic_pred = explicit_divergence(model_psi_1, X_test)
         biharmonic_true = biharmonic_u_analytic_true(X_test)
 
@@ -237,7 +228,7 @@ def calculate_all_relative_l2_errors(
     model_phi_0, model_psi_0, model_phi_1, model_psi_1, dim, device,
     min_bound=-1, max_bound=1, n_test_points=2500, n_derivative_test_points=2500,
 ):
-    """一次生成测试点，计算训练日志需要的全部相对 L2 误差。"""
+    
     dtype = next(model_phi_0.parameters()).dtype
     X_test, u_true, grad_u_true, _, _, _ = (
         _get_cached_test_data_and_true_solutions(
