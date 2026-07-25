@@ -1,0 +1,13 @@
+MIM-a 双调和方程求解结果汇总
+======================================================================
+
+DIM=10, lambda_bc=9335
+--------------------------------------------------
+最后 Total Loss:              2.5228e-02
+Final Relative L2 Error u:    6.8794e-04
+Final Relative L2 Error ∇u:   3.1298e-03
+Final Relative L2 Error Δu:   1.8769e-03
+Final Relative L2 Error ∇(Δu):5.1792e-03
+Final Relative L2 Error Δ^2u: 1.2445e-03
+总训练时间:                    02h 55m 41.32s  (10541.3 秒)
+
