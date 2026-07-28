@@ -28,8 +28,8 @@ N_BOUNDARY     = 6000
 HIDDEN_LAYERS  = 0
 HIDDEN_FEATURES = 200
 LEARNING_RATE  = 1e-3
-EPOCHS_ADAM    = 50000
-EPOCHS_LBFGS   = 10000
+EPOCHS_ADAM    = 48000
+EPOCHS_LBFGS   = 12000
 LOG_INTERVAL   = 500
 ADAPT_WEIGHT_INTERVAL = 10000
 ADAPT_WEIGHT_ALPHA = 0.05
@@ -60,8 +60,8 @@ def grad_l2_norm(loss, params):
 
 def compose_total_loss(losses, weights):
     return (
-        weights["pde1"] * losses["loss_pde1_lap_p"]
-        + losses["loss_pde2_p_lap_u"]
+        losses["loss_pde1_lap_p"]
+        + weights["pde1"] * losses["loss_pde2_p_lap_u"]
         + weights["bc_u"] * losses["loss_bc_u"]
         + weights["bc_dn"] * losses["loss_bc_dn"]
     )
@@ -248,8 +248,8 @@ def run_one(dim, lambda_bc_u, lambda_bc_dn, lambda_pde1, activ, device, result_d
         params,
         lr=1.0,
         max_iter=15,
-        tolerance_grad=1e-8,
-        tolerance_change=1e-9,
+        tolerance_grad=1e-13,
+        tolerance_change=1e-14,
         history_size=50,
         line_search_fn="strong_wolfe",
     )
@@ -400,7 +400,7 @@ if __name__ == "__main__":
     result_dir = os.path.join(script_dir, "result")
 
     activations     = ["relu3","relu5"]
-    dim_lambda_pairs = [(8,200,500,20),(10, 400, 1000, 40)]
+    dim_lambda_pairs = [(2,100,100,1),(5,400,400,1),(6,600,600,1),(8,200,500,20),(10, 400, 1000, 40)]
 
     all_results = []
     for activ in activations:

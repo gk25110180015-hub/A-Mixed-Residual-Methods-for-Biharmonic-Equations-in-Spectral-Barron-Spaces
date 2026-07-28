@@ -1,6 +1,6 @@
 import os
 
-os.environ["CUDA_VISIBLE_DEVICES"] = "1"
+os.environ["CUDA_VISIBLE_DEVICES"] = "0"
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 import torch
 torch.cuda.init() 
@@ -178,7 +178,7 @@ if __name__ == "__main__":
 
             
 
-            current_loss = calculate_loss(model_u, model_p, data_generator)["total_loss"]
+            current_loss = calculate_loss(model_u, model_p, data_generator, lambda_bc=lambda_bc)["total_loss"]
 
             print(f"[LBFGS] Step {epoch * 20:6d} | L_tot: {current_loss:7.1e} | "
                   f"Err u: {u_rel_err:6.1e} | ∇u: {grad_u_rel_err:6.1e} | "

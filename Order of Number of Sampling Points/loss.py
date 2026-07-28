@@ -267,7 +267,7 @@ def calculate_biharmonic_u_relative_l2_error(model_p, dim, device, min_bound=-1,
     return relative_error.item()
 
 
-def calculate_combined_evaluation_error(model_u, model_p, dim, device, min_bound=0, max_bound=1, n_test_points=10000):
+def calculate_combined_evaluation_error(model_u, model_p, dim, device, min_bound=-1, max_bound=1, n_test_points=10000):
     
 
     
